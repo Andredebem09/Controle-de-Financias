@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\UserResource\Pages;
 use App\Filament\Resources\UserResource\RelationManagers;
 use App\Models\User;
+use Carbon\Carbon;
 use Filament\Actions\ViewAction;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -59,7 +60,14 @@ class UserResource extends Resource
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('created_at')
+                    ->label('Criado em')
                     ->dateTime('d/m/Y H:i')
+                    ->tooltip(fn($record) => $record->created_at->diffForHumans())
+                    ->formatStateUsing(
+                        fn($state) => Carbon::parse($state)
+                            ->locale('pt_BR')
+                            ->isoFormat('dddd, DD/MM/YYYY HH:mm')
+                    )
                     ->sortable(),
             ])
             ->filters([
@@ -131,4 +139,6 @@ class UserResource extends Resource
             // 'edit' => Pages\EditUser::route('/{record}/edit'),
         ];
     }
+
+      
 }

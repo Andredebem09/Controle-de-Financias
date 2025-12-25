@@ -16,7 +16,6 @@ return new class extends Migration
         $table->foreignId('user_id')->constrained()->cascadeOnDelete();
         $table->string('descricao');
         $table->decimal('valor', 10, 2);
-        $table->date('data');
         $table->timestamps();
     });
 }

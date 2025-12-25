@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\GastoResource\Pages;
 use App\Models\Gasto;
+use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -39,11 +40,6 @@ class GastoResource extends Resource
                 ->required()
                 ->minValue(0)
                 ->placeholder('0,00'),
-
-            Forms\Components\DatePicker::make('data')
-                ->label('Data')
-                ->required()
-                ->default(now()),
         ]);
     }
 
@@ -53,9 +49,19 @@ class GastoResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('descricao')->searchable()->label('Descrição'),
                 Tables\Columns\TextColumn::make('valor')->money('BRL', true)->label('Valor'),
-                Tables\Columns\TextColumn::make('data')->date('d/m/Y')->label('Data'),
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Criado em')
+                    ->dateTime('d/m/Y H:i')
+                    ->tooltip(fn($record) => $record->created_at->diffForHumans())
+                    ->formatStateUsing(
+                        fn($state) => Carbon::parse($state)
+                            ->locale('pt_BR')
+                            ->isoFormat('dddd, DD/MM/YYYY HH:mm')
+                    )
+                    ->sortable(),
+
+
             ])
-            ->defaultSort('data', 'desc')
             ->filters([])
             ->actions([
                 Tables\Actions\ViewAction::make()
@@ -109,11 +115,6 @@ class GastoResource extends Resource
             ->bulkActions([]);
     }
 
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()->where('user_id', Auth::id());
-    }
-
     public static function getPages(): array
     {
         return [
@@ -122,4 +123,10 @@ class GastoResource extends Resource
             'edit' => Pages\EditGasto::route('/{record}/edit'),
         ];
     }
+
+      public static function getEloquentQuery(): Builder
+{
+    return parent::getEloquentQuery()
+        ->where('user_id', Auth::id());
+}
 }

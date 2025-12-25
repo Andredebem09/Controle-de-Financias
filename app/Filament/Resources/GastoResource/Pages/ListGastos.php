@@ -5,6 +5,8 @@ namespace App\Filament\Resources\GastoResource\Pages;
 use App\Filament\Resources\GastoResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 class ListGastos extends ListRecords
 {
@@ -16,4 +18,10 @@ class ListGastos extends ListRecords
             Actions\CreateAction::make(),
         ];
     }
+
+    public static function getEloquentQuery(): Builder
+{
+    return parent::getEloquentQuery()
+        ->where('user_id', Auth::id());
+}
 }
